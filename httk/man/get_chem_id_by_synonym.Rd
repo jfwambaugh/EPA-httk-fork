@@ -9,7 +9,7 @@ get_chem_id_by_synonym(chem.name, return_all = FALSE)
 \arguments{
 \item{chem.name}{Character vector of chemical names to search for}
 
-\item{return_all}{If TRUE, returns all matching chemicals for each name. 
+\item{return_all}{If TRUE, returns all matching chemicals for each name.
 If FALSE (default), returns only the first match per name.}
 }
 \value{

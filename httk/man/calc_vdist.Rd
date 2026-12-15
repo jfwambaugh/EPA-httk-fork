@@ -23,19 +23,19 @@ specified.}
 \item{chem.name}{Either the DTXSID, CAS number, or the chemical name must be
 specified.}
 
-\item{dtxsid}{EPA's 'DSSTox Structure ID 
-(\url{https://comptox.epa.gov/dashboard})  
+\item{dtxsid}{EPA's 'DSSTox Structure ID
+(\url{https://comptox.epa.gov/dashboard})
 the chemical must be identified by either CAS, name, or DTXSIDs}
 
-\item{parameters}{List of HTTK toxicokinetic model parameters, overrides 
+\item{parameters}{List of HTTK toxicokinetic model parameters, overrides
 dtxsid, chem.name, and chem.cas.}
 
 \item{suppress.messages}{Whether or not the output message is suppressed.}
 
-\item{adjusted.Funbound.plasma}{Uses the 
+\item{adjusted.Funbound.plasma}{Uses the
 \insertCite{pearce2017evaluation;textual}{httk}
 lipid binding adjustment
-for Funbound.plasma (which impacts partition coefficients) when set to 
+for Funbound.plasma (which impacts partition coefficients) when set to
 TRUE (Default).}
 
 \item{species}{Species desired (either "Rat", "Rabbit", "Dog", "Mouse", or
@@ -53,7 +53,7 @@ and \code{\link{predict_partitioning_schmitt}}.}
 \description{
 The effective volume of distribution is calculated by summing each tissue's
 volume times its partition coefficient relative to plasma. Plasma, and the
-partitioning into red blood cells (RBCs) are also added to get the 
+partitioning into red blood cells (RBCs) are also added to get the
 total volume of distribution in L/KG BW:
 \ifelse{html}{\out{V<sub>dist</sub> = V<sub>plasma</sub> + K<sub>RBC2pu</sub>*f<sub>up</sub>*V<sub>RBC</sub> + &Sigma;<sub>tissue</sub>*K<sub>tissue2pu</sub>*f<sub>up</sub>*V<sub>tissue</sub>}}{\deqn{V_{dist} = V_{plasma} + K_{RBC2pu}*f_{up}*V_{RBC} + \sum_{tissue} K_{tissue}*f_{up}*V_{tissue}}}
 }
@@ -64,7 +64,7 @@ calculated from the hematocrit and plasma volume as:
 
 If the argument "parameters" is used, partition coefficients (parameters
 starting in "K" and ending in "2pu" are match to volumes and summed.
-When parameters are not given, partition coefficients are calculated using 
+When parameters are not given, partition coefficients are calculated using
 \insertCite{schmitt2008general;textual}{httk}
 method.  When species is specified as rabbit, dog, or mouse, the function
 uses the appropriate physiological data(volumes and flows) but substitutes
@@ -75,7 +75,7 @@ clearance (if default.to.human=TRUE).
 
 calc_vdist(chem.cas="80-05-7")
 
-calc_vdist(chem.name="Ibuprofen") 
+calc_vdist(chem.name="Ibuprofen")
 
 calc_vdist(chem.name="bisphenola")
 
@@ -92,9 +92,9 @@ vols <- list()
 for (this.tissue in gsub("2pu","",gsub("K","",names(PCs))))
   if (this.tissue != "rbc")
   {
-    vols[[paste0("V", this.tissue, "c")]] <- 
-      subset(tissue.data, 
-             Tissue == this.tissue & 
+    vols[[paste0("V", this.tissue, "c")]] <-
+      subset(tissue.data,
+             Tissue == this.tissue &
              tolower(Species) == "human" &
              variable=="Vol (L/kg)")$value
   }

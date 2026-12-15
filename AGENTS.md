@@ -228,6 +228,89 @@ When updating a `httkexamples/vignettes/V*.Rmd` for v3.0.1 compatibility:
     CAS 71751-41-2) returns `NA` with a warning, while a parameter not in
     that list (e.g. `MP`) errors for a chemical missing that value.
 
+## Vb_Ring2017 expansion (adding content from old/vignettes/Ring_2017_*)
+
+`httkexamples/vignettes/Vb_Ring2017.Rmd` was expanded from a
+population-generation-only vignette into a fuller reproduction of the Ring
+et al. (2017) paper's key analyses, by porting content from 7 old,
+never-distributed companion vignettes at
+`old/vignettes/Ring_2017_vignette*.Rmd` (01: subpopulations [already fully
+absorbed into Vb], 02: per-subpopulation Css evaluation, 03: paper Figure 1
+[pairwise physiological-parameter correlations], 04: paper Figure 2
+[predicted vs. literature median Css], 05a/05b: Howgate/Johnson *in vivo*
+variability comparison [paper Figure 3], 06: AER heatmaps). The manuscript
+text at `old/vignettes/RIng2017Manuscript.txt` was used to understand the
+methods/equations behind each figure.
+
+- **Old companion vignettes reference raw data files that don't exist
+  anywhere in the repo** (`data/httkpop_*.Rdata`, `Obach2008`, `Wetmore2012`,
+  `howgate`, `johnson`, raw ToxCast AC50/NHANES exposure tables), but
+  **equivalent data objects already ship in httkexamples**:
+  `httkexamples::Obach2008`, `httkexamples::Wetmore2012`,
+  `httkexamples::howgate`, `httkexamples::johnson`,
+  `httkexamples::pc.data`, `httkexamples::onlyp` (all in
+  `httkexamples/data/vignettes.RData`), plus
+  `httkexamples::wambaugh2019.tox21` (a pre-summarized per-chemical ToxCast
+  AC50-percentile table, substituting for the old vignette's hand-built
+  `ac50pct`) and `httkexamples::wambaugh2019.seem3`/`.nhanes` (in
+  `httkexamples/data/wambaugh2019.RData`). Before assuming literature/study
+  comparison data referenced by an old or draft vignette is missing, check
+  `httkexamples/data/*.RData` contents (`e <- new.env(); load(file,
+  envir=e); ls(e)`) — it is often already bundled under a different file
+  name than the vignette expects.
+- **`calc_mc_css(..., httkpop.dt=<population>, samples=nrow(population),
+  return.samples=TRUE)` is the modern one-call replacement** for the entire
+  old per-chemical Monte Carlo chain (`draw_fup_clint()`, `convert_httk()`,
+  `get_httk_params()`, `parameterize_schmitt()`,
+  `predict_partitioning_schmitt()`, `calc_analytic_css()` with manual
+  Funbound.plasma→Funbound.blood conversion) — none of those old functions
+  are exported by current httk. Passing a pre-generated `httkpop_generate()`
+  population table via `httkpop.dt` makes `calc_mc_css()` do the
+  biological-to-model-parameter conversion and Monte Carlo sampling
+  internally; `return.samples=TRUE` returns the raw per-individual Css
+  vector (for custom quantiles/bodyweight-adjustment/variability stats)
+  instead of just the pre-specified `which.quantile` summary.
+- **`get_cheminfo(info=c(...))`'s multi-column requests return `MW` (and
+  other numeric columns) as `character`**, not numeric — must
+  `as.numeric()` before arithmetic (e.g. unit-converting literature Css by
+  molecular weight), or you get a silent/obscure "non-numeric argument to
+  binary operator" error. This is the same `get_physchem_param()`
+  character-coercion gotcha noted elsewhere in this file, but via
+  `get_cheminfo()` instead.
+- **Restrict expensive per-chemical Monte Carlo loops in vignettes to only
+  the chemicals that matter for the plot/analysis**, rather than looping
+  the full `get_cheminfo()` chemical list (~1,000+ chemicals): e.g. for the
+  predicted-vs-literature Css comparison, computing
+  `intersect(chemlist, litCss.dt$CAS)` first and looping only over that
+  (~300 chemicals) cut vignette build time dramatically with no loss of
+  content (chemicals outside that intersection never appear in the
+  plot/regression anyway).
+- **Debugging workflow for iterating on new vignette chunks without a full
+  `rmarkdown::render()` each time**: extract chunk code with a small
+  Python regex over the `.Rmd` (``` ```{r ...}\n(.*?)``` ```), then
+  `devtools::load_all()` + `library()` the same packages the vignette uses
+  and paste/run chunks interactively. Watch for two render-only traps this
+  surfaced: (1) reducing `nsamp` for a faster debug run without also
+  scaling hardcoded `gendernum` lists (e.g. `list(Male=0, Female=1000)`)
+  breaks `httkpop_generate()` with "elements of gendernum must sum to
+  nsamp" inside parallel workers, whose errors are only visible in the
+  `outfile=` log, not the main render log; (2) `parallel::clusterMap()`
+  workers each get their own `tempdir()`, but since `output.dir <-
+  file.path(tempdir(), "data")` is computed once in the *main* session
+  before `makeCluster()` and passed into workers via `MoreArgs`, this is
+  fine in practice — the apparent "file not found" errors chasing this
+  were actually caused by the `gendernum`/`nsamp` mismatch above silently
+  failing a subset of workers, not a tempdir mismatch.
+- Full vignette was verified with **two separate renders**: one with
+  `execute.vignette` forced to `TRUE` (full execution, confirms all new
+  chunks run correctly end-to-end) and one with the shipped default
+  `FALSE` (confirms the fast/CRAN build path — code shown but not run —
+  still renders cleanly). Both are worth doing when a vignette's
+  `execute.vignette` default is `FALSE`, since the two code paths can fail
+  independently (e.g. a chunk referencing a variable only defined when
+  `execute.vignette` is TRUE will still try to *parse*, but not *run*,
+  under FALSE).
+
 ## Testing
 
 - Run package tests with:

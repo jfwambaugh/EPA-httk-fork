@@ -57,18 +57,21 @@ test_that("get_cheminfo returns expected chemical counts by model and species", 
   # parameters (no human fallback). See the "default.to.human" test below
   # for a direct comparison against default.to.human = TRUE.
   #
-  # These are lower bounds rather than exact counts because the underlying
-  # chemical database (chem.physical_and_invitro.data) is periodically
-  # updated with new chemicals, so the number of chemicals meeting these
-  # criteria generally increases over time.
-  expect_gte(length(get_cheminfo(suppress.messages = TRUE)), 1204)
+  # NOTE: these lower bounds were reduced from their prior values after a bug
+  # fix in get_cheminfo() that excludes chemicals whose only value for a
+  # required in vitro parameter (e.g. Funbound.plasma) is a non-numeric
+  # string ("No analytical method", "Unstable. Could not be determined", an
+  # inequality like "<0.01") rather than a usable point value or
+  # distribution -- such chemicals previously passed this filter incorrectly
+  # (see test_cheminfo_regression.R for a direct regression test of that fix).
+  expect_gte(length(get_cheminfo(suppress.messages = TRUE)), 1190)
   expect_gte(
     length(get_cheminfo(species = "rat", suppress.messages = TRUE)),
     203
   )
   expect_gte(
     length(get_cheminfo(model = "pbtk", suppress.messages = TRUE)),
-    1139
+    1125
   )
   expect_gte(
     length(get_cheminfo(
@@ -81,7 +84,7 @@ test_that("get_cheminfo returns expected chemical counts by model and species", 
   expect_gte(length(get_cheminfo(info = "all", suppress.messages = TRUE)), 16)
   expect_gte(
     length(get_cheminfo(model = "schmitt", suppress.messages = TRUE)),
-    1739
+    1732
   )
   expect_gte(
     length(get_cheminfo(
@@ -89,11 +92,11 @@ test_that("get_cheminfo returns expected chemical counts by model and species", 
       species = "rat",
       suppress.messages = TRUE
     )),
-    334
+    322
   )
   expect_gte(
     length(get_cheminfo(model = "1compartment", suppress.messages = TRUE)),
-    1139
+    1125
   )
   expect_gte(
     length(get_cheminfo(

@@ -422,7 +422,23 @@ get_cheminfo <- function(
   if (tolower(model) == 'pfas1compartment') {
     invitro_chem_ids <- unique(chem.physical_and_invitro.data$chemicals$chem_id)
   } else if (length(invitro_required) > 0) {
-    filtered_invitro <- invitrotk_effective %>%
+    # A row "having" a required in vitro parameter is not sufficient -- some
+    # literature values are reported as non-numeric strings (e.g. "No
+    # analytical method", "Unstable. Could not be determined", or an
+    # inequality like "<0.01") rather than as a usable point value or
+    # comma-separated distribution. Such rows must not count toward
+    # satisfying a required parameter, or chemicals with no usable value
+    # incorrectly pass this filter (e.g. 1117-86-8, whose only
+    # Funbound.plasma row is "No analytical method", previously passed for
+    # model="schmitt").
+    usable_value <- vapply(
+      invitrotk_effective$value,
+      function(x) {
+        !is.na(suppressWarnings(as.numeric(strsplit(x, ",")[[1]][1])))
+      },
+      logical(1)
+    )
+    filtered_invitro <- invitrotk_effective[usable_value, ] %>%
       dplyr::group_by(chem_id_fk) %>%
       dplyr::filter(all(invitro_required %in% parameter)) %>%
       dplyr::ungroup()

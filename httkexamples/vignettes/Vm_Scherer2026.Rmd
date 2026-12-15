@@ -1,9 +1,6 @@
 ---
 title: "Scherer (2026): Evaluating In Vitro Distribution Models"
-author: "Meredith Scherer, Madison Feshuk, James M. Armitage, Jon A. Arnot, 
-David Crizer, Michael Devito, Stephen S. Ferguson, Kimberly Freeman, 
-Gregory S. Honda, Josh Harrill, Alessandro Sangion, Caroline Tebes-Stevens, 
-Katie Paul Friedman, John F. Wambaugh"
+author: "Meredith Scherer, Madison Feshuk, James M. Armitage, Jon A. Arnot, David Crizer, Michael Devito, Stephen S. Ferguson, Kimberly Freeman, Gregory S. Honda, Josh Harrill, Alessandro Sangion, Caroline Tebes-Stevens, Katie Paul Friedman, John F. Wambaugh"
 date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
 vignette: >

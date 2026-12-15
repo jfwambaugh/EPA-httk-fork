@@ -1,6 +1,6 @@
 Package: httk
-Version: 3.0.0
-Date: 2026-11-23
+Version: 3.0.1
+Date: 2026-12-11
 Title: High-Throughput Toxicokinetics
 Description: Pre-made models that can be rapidly tailored to various chemicals
              and species using chemical-specific in vitro data and physiological 
@@ -96,8 +96,8 @@ Authors@R: c(
            )
 Depends: R (>= 2.10)
 Imports: deSolve, msm, data.table, survey, mvtnorm, truncnorm, stats,
-        graphics, utils, magrittr, purrr, methods, Rdpack (>= 2.3),
-        ggplot2, dplyr, tibble, stringr, tidyr
+        graphics, utils, magrittr, purrr, methods, Rdpack (>= 2.3), ggplot2,
+        dplyr, tibble, stringr, tidyr
 RdMacros: Rdpack
 Suggests: knitr, rmarkdown, readxl, ks, testthat, bench
 License: MIT + file LICENSE
@@ -105,45 +105,39 @@ LazyData: true
 LazyDataCompression: xz
 Encoding: UTF-8
 VignetteBuilder: knitr
-RoxygenNote: 7.3.3
 BugReports: https://github.com/USEPA/CompTox-ExpoCast-httk/issues
 NeedsCompilation: yes
-Author: John Wambaugh [aut, cre] (ORCID:
-    <https://orcid.org/0000-0002-4024-534X>),
-  Sarah Davidson-Fritz [aut] (ORCID:
-    <https://orcid.org/0000-0002-2891-9380>),
-  Robert Pearce [aut] (ORCID: <https://orcid.org/0000-0003-3168-4049>),
-  Caroline Ring [aut] (ORCID: <https://orcid.org/0000-0002-0463-1251>),
-  Greg Honda [aut] (ORCID: <https://orcid.org/0000-0001-7713-9850>),
+Author: John Wambaugh [aut, cre] (<https://orcid.org/0000-0002-4024-534X>),
+  Sarah Davidson-Fritz [aut] (<https://orcid.org/0000-0002-2891-9380>),
+  Robert Pearce [aut] (<https://orcid.org/0000-0003-3168-4049>),
+  Caroline Ring [aut] (<https://orcid.org/0000-0002-0463-1251>),
+  Greg Honda [aut] (<https://orcid.org/0000-0001-7713-9850>),
   Mark Sfeir [aut],
-  Matt Linakis [aut] (ORCID: <https://orcid.org/0000-0003-0526-2395>),
-  Dustin Kapraun [aut] (ORCID: <https://orcid.org/0000-0001-5570-6383>),
-  Kimberly Truong [aut] (ORCID: <https://orcid.org/0000-0003-1716-1006>),
-  Colin Thomson [aut] (ORCID: <https://orcid.org/0000-0001-5303-6646>),
-  Meredith Scherer [aut] (ORCID: <https://orcid.org/0000-0002-9785-7363>),
-  Annabel Meade [aut] (ORCID: <https://orcid.org/0000-0002-5452-8797>),
-  Celia Schacht [aut] (ORCID: <https://orcid.org/0000-0002-8131-513X>),
-  Leonie Lautz [aut] (ORCID: <https://orcid.org/0000-0003-4648-666X>),
-  Todor Antonijevic [ctb] (ORCID:
-    <https://orcid.org/0000-0002-0248-8412>),
-  Miyuki Breen [ctb] (ORCID: <https://orcid.org/0000-0001-8511-4653>),
-  Shannon Bell [ctb] (ORCID: <https://orcid.org/0000-0002-5754-6085>),
-  Xiaoqing Chang [ctb] (ORCID: <https://orcid.org/0000-0003-0752-1848>),
+  Matt Linakis [aut] (<https://orcid.org/0000-0003-0526-2395>),
+  Dustin Kapraun [aut] (<https://orcid.org/0000-0001-5570-6383>),
+  Kimberly Truong [aut] (<https://orcid.org/0000-0003-1716-1006>),
+  Colin Thomson [aut] (<https://orcid.org/0000-0001-5303-6646>),
+  Meredith Scherer [aut] (<https://orcid.org/0000-0002-9785-7363>), 
+  Annabel Meade [aut] (<https://orcid.org/0000-0002-5452-8797>),
+  Celia Schacht [aut] (<https://orcid.org/0000-0002-8131-513X>),
+  Leonie Lautz [aut] (<https://orcid.org/0000-0003-4648-666X>),
+  Todor Antonijevic [ctb] (<https://orcid.org/0000-0002-0248-8412>),
+  Miyuki Breen [ctb] (<https://orcid.org/0000-0001-8511-4653>),
+  Shannon Bell [ctb] (<https://orcid.org/0000-0002-5754-6085>),
+  Xiaoqing Chang [ctb] (<https://orcid.org/0000-0003-0752-1848>),
   Jimena Davis [ctb],
-  Elaina Kenyon [ctb] (ORCID: <https://orcid.org/0000-0001-8781-2391>),
-  Gilberto Padilla Mercado [ctb] (ORCID:
-    <https://orcid.org/0000-0001-5423-1646>),
-  Katie Paul Friedman [ctb] (ORCID:
-    <https://orcid.org/0000-0002-2710-1691>),
-  Nathan Pollesch [ctb] (ORCID: <https://orcid.org/0000-0001-8992-9294>),
+  Elaina Kenyon [ctb] (<https://orcid.org/0000-0001-8781-2391>),
+  Gilberto Padilla Mercado [ctb] (<https://orcid.org/0000-0001-5423-1646>),
+  Katie Paul Friedman [ctb] (<https://orcid.org/0000-0002-2710-1691>),
+  Nathan Pollesch [ctb] (<https://orcid.org/0000-0001-8992-9294>),
   Noelle Sinski [ctb],
-  Nisha Sipes [ctb] (ORCID: <https://orcid.org/0000-0003-4203-6426>),
-  James Sluka [ctb] (ORCID: <https://orcid.org/0000-0002-5901-1404>),
-  Caroline Stevens [ctb] (ORCID: <https://orcid.org/0000-0001-7780-2691>),
-  Barbara Wetmore [ctb] (ORCID: <https://orcid.org/0000-0002-6878-5348>),
+  Nisha Sipes [ctb] (<https://orcid.org/0000-0003-4203-6426>),
+  James Sluka [ctb] (<https://orcid.org/0000-0002-5901-1404>),
+  Caroline Stevens [ctb] (<https://orcid.org/0000-0001-7780-2691>),
+  Barbara Wetmore [ctb] (<https://orcid.org/0000-0002-6878-5348>),
   Lily Whipple [ctb],
-  Woodrow Setzer [ctb] (ORCID: <https://orcid.org/0000-0002-6709-9186>)
+  Woodrow Setzer [ctb] (<https://orcid.org/0000-0002-6709-9186>)
 Maintainer: John Wambaugh <John.Wambaugh@UL.org>
 Repository: CRAN
-Date/Publication: 2026-11-26 08:40:08 UTC
-Packaged: 2026-11-25 15:49:09 UTC; WambaughJohn
+Date/Publication: 2025-01-14 07:00:02 UTC
+Config/roxygen2/version: 8.1.2

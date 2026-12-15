@@ -1,3 +1,15 @@
+# httk 3.0.1 (2026-12-09)
+This version contains minor bug fixes.
+
+## Bug fixes
+*Corrected stability issues when text values (such as "no analytical method") get stored as parameter values
+*Corrected issue where `get_physchem_param` vector mode (multuple chemical ids) mis-assigned values when the same identifier was repeated -- only the first occurrence was filled and the rest got `NA`
+*Corrected issue where `get_physchem_param` was not properly handling text values (such as pKa lists) in vector mode (multiple chemical ids)
+*Restored `lump_tissues` fallback that used to let `calc_vdist(parameters = c(pcs, Funbound.plasma = ...))` work when only partition coefficients (no explicit tissue volumes) are given as arguments
+
+## Enhancements
+*Expanded unit testing with [testthat](https://cran.r-project.org/package=testthat)
+
 # httk 3.0.0 (2026-11-18)
 This version accompanies the newly submitted manuscript: "The Toxicokinetic Data Landscape for a Global Chemical Collection"
 
@@ -9,8 +21,8 @@ This version accompanies the newly submitted manuscript: "The Toxicokinetic Data
 * New function `get_modelinfo` has been added to retrieve model information from modelinfo files (see `list_models`)
 * Caco-2 membrane permeability data now accessible with `get_cheminfo`
 * Added new in vitro data (Clint) from [Ellison et al. (2026)](https://doi.org/10.1093/toxsci/kfag086) in rabbit, mouse, and mostly rat
-* Added new pharmaceutical in vitro data (Clint and Fup) from [Tess et al. (2023)](https://doi.org/10.1208/s12248-023-00800-x) and [Jones et al. (2022)](https://doi.org/10.1124/dmd.121.000784) have been added to `chem.physical_and_invitro.data`, there are now 1220 chemicals with base HTTK data
-* Added new pharmaceutical in vivo data (Rblood2plasma) from from [Mamada et al. (2021)](https://doi.org/10.1007/s11030-021-10186-7)
+* Added new pharmaceutical in vitro data (Clint and Fup) from [Tess et al. (2023)](https://doi.org/10.1208/s12248-023-00800-x) and [Jones et al. (2022)](https://doi.org/10.1124/dmd.121.000784) to `chem.physical_and_invitro.data`, there are now 1220 chemicals with base HTTK data
+* Added new pharmaceutical in vivo data (Rblood2plasma) from [Mamada et al. (2021)](https://doi.org/10.1007/s11030-021-10186-7)
 * Added new pharmaceutical in vitro (Fup) and in vivo (Foral) data from [Cai et al. (2026)](https://doi.org/10.1016/j.dmd.2026.100341)
 * Added new pharmaceutical in vitro (Fup) data for highly bound drugs from [Gogola et al. (2025)](https://doi.org/10.1016/j.jpba.2025.116665) and [Kazmi et al. 2026](https://doi.org/10.1016/j.dmd.2026.100358) -- for Kazmi cross-lab trial data we use the means across all reported measurements (thank you Hilary Davis!)
 * Added new pharmaceutical in vivo (Foral) data from [Huth et al. (2026)](https://doi.org/10.1016/j.xphs.2026.104485)

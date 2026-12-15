@@ -23,17 +23,17 @@ specified.}
 \item{chem.name}{Either the DTXSID, CAS number, or the chemical name must be
 specified.}
 
-\item{dtxsid}{EPA's 'DSSTox Structure ID 
-(\url{https://comptox.epa.gov/dashboard})  
+\item{dtxsid}{EPA's 'DSSTox Structure ID
+(\url{https://comptox.epa.gov/dashboard})
 the chemical must be identified by either CAS, name, or DTXSIDs}
 
-\item{parameters}{List of HTTK toxicokinetic model parameters, overrides 
+\item{parameters}{List of HTTK toxicokinetic model parameters, overrides
 dtxsid, chem.name, and chem.cas.}
 
 \item{species}{Species desired (either "Rat", "Rabbit", "Dog", "Mouse", or
 default "Human").}
 
-\item{model}{The model used to calculate elimination rate 
+\item{model}{The model used to calculate elimination rate
 (defaults to "sumclearances")}
 
 \item{suppress.messages}{Whether or not the output message is suppressed.}
@@ -42,20 +42,20 @@ default "Human").}
 parameterization function (other than chemical identifier, `species`,
 and `suppress.messages`)}
 
-\item{...}{Additional parameters passed to 
+\item{...}{Additional parameters passed to
 \code{\link{calc_elimination_rate}}.}
 }
 \value{
 \item{Half life}{Units of h.}
 }
 \description{
-This function calculates the whole model chemical elimination half life. 
+This function calculates the whole model chemical elimination half life.
 Half life is calculated using the elimination
 rate from \code{\link{calc_elimination_rate}}:
-\ifelse{html}{\out{t<sub>1/2</sub> = ln(2) / k<sub>elim</sub}}{\deqn{t_{1/2} = ln(2) / k_{elim}}}
+\ifelse{html}{\out{t<sub>1/2</sub> = ln(2) / k<sub>elim</sub>}}{\deqn{t_{1/2} = ln(2) / k_{elim}}}
 }
 \details{
-Half-life is calculated using the total clearance 
+Half-life is calculated using the total clearance
 (from \code{\link{calc_total_clearance}} based on the analytic steady-state
 concentration (see \code{\link{calc_analytic_css}}), therefore this function
 only works for models with an analytic steady-state solution
@@ -65,16 +65,16 @@ must be calculable for half-life to be estimated from clearance
 }
 \examples{
 calc_half_life(chem.cas="80-05-7")
-\donttest{  
+\donttest{
 calc_half_life(chem.name="bisphenola",model="1compartment")
 
-calc_half_life(chem.name="Ibuprofen") 
+calc_half_life(chem.name="Ibuprofen")
 
 calc_half_life(chem.name="bisphenola")
 
 calc_half_life(chem.name="bisphenola",species="monkey",
   parameterize.args.list=list(default.to.human=TRUE))
-  
+
 calc_half_life(dtxsid="DTXSID7040150",model="pfas1compartment")
 
 calc_half_life(dtxsid="DTXSID7040150",model="pfas1compartment",species="Rat")
@@ -128,7 +128,7 @@ h2 <- calc_half_life(
 # Check that h2 < h1:
 if (!(h2 < h1)) stop("h2 not less than h1")
 
-# Change species: 
+# Change species:
 calc_half_life(
   dtxsid="DTXSID8031865",
   species="rat",

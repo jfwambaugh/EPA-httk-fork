@@ -23,14 +23,14 @@ specified.}
 \item{chem.name}{Either the DTXSID, CAS number, or the chemical name must be
 specified.}
 
-\item{dtxsid}{EPA's 'DSSTox Structure ID 
-(\url{https://comptox.epa.gov/dashboard})  
+\item{dtxsid}{EPA's 'DSSTox Structure ID
+(\url{https://comptox.epa.gov/dashboard})
 the chemical must be identified by either CAS, name, or DTXSIDs}
 
-\item{parameters}{List of HTTK toxicokinetic model parameters, overrides 
+\item{parameters}{List of HTTK toxicokinetic model parameters, overrides
 dtxsid, chem.name, and chem.cas.}
 
-\item{model}{The model used to calculate total clearance 
+\item{model}{The model used to calculate total clearance
 (defaults to "sumclearances")}
 
 \item{suppress.messages}{Whether or not the output message is suppressed.}
@@ -50,10 +50,10 @@ and `suppress.messages`)}
 }
 \description{
 This function calculates the total clearance rate using the oral analytic
-solution for the steady state plasma concentration (see 
+solution for the steady state plasma concentration (see
 \code{\link{calc_analytic_css}}) adjusted for oral
 bioavailability (see \code{\link{calc_fbio.oral}}):
-\ifelse{html}{\out{Cl<sub>tot</sub> = F<sub>bio</sub> / C<sub>ss</sub}}{\deqn{Cl_{tot} = F_{bio} / C_{ss}}}
+\ifelse{html}{\out{Cl<sub>tot</sub> = F<sub>bio</sub> / C<sub>ss</sub>}}{\deqn{Cl_{tot} = F_{bio} / C_{ss}}}
 }
 \details{
 \code{\link{calc_fbio.oral}} is only called if the parameters
@@ -62,12 +62,12 @@ list for the selected model.
 }
 \examples{
 calc_total_clearance(chem.name="Ibuprofen")
-\donttest{ 
+\donttest{
 calc_total_clearance(chem.name="bisphenola")
 
 calc_total_clearance(chem.name="bisphenola",species="monkey",
   parameterize.args.list=list(default.to.human=TRUE))
-  
+
 calc_total_clearance(dtxsid="DTXSID7040150",model="pfas1compartment")
 
 calc_total_clearance(dtxsid="DTXSID7040150",model="pfas1compartment",species="Rat")

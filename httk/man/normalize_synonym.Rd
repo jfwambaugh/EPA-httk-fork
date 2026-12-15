@@ -10,11 +10,11 @@ normalize_synonym(text)
 \item{text}{Character string to normalize}
 }
 \value{
-Normalized character string (lowercase, no spaces/hyphens), or NA_character_ 
+Normalized character string (lowercase, no spaces/hyphens), or NA_character_
 if input is NA or empty.
 }
 \description{
-Converts chemical names to a normalized form (lowercase, spaces and hyphens 
+Converts chemical names to a normalized form (lowercase, spaces and hyphens
 removed) for flexible matching across different name formats.
 }
 \keyword{internal}

@@ -9,7 +9,8 @@ get_physchem_param(
   chem.name = NULL,
   chem.cas = NULL,
   dtxsid = NULL,
-  cichem = NULL
+  cichem = NULL,
+  suppress.messages = FALSE
 )
 }
 \arguments{
@@ -24,6 +25,13 @@ the chemical must be identified by either CAS, name, or DTXSIDs}
 
 \item{cichem}{Internal chemical identifier code
 the chemical must be identified by either CAS, name, DTXSIDs, or cichem}
+
+\item{suppress.messages}{Whether or not to suppress the warning message
+issued when a requested parameter is missing (NA) for a chemical in
+\code{ACCEPTABLE.NA.PARAMS} (default FALSE). Has no effect on parameters
+that \code{stop()} when missing, nor on parameters in
+\code{NA.PARAMS.NO.WARNING} (currently just \code{Chemical.Class}), which
+never warn when missing regardless of this argument.}
 }
 \value{
 The parameters, either a single value, a named list for a single chemical, or a list of lists
@@ -61,6 +69,17 @@ logHenry \tab log10 Henry's Law Constant \tab atm-m3/mole \cr
 logWSol \tab log10 Water Solubility \tab moles/L: Water solubility at 25C \cr
 MP \tab Melting point \tab  deg C \cr
 }
+
+When a requested parameter is missing for a chemical, behavior depends
+on which parameter was requested: \code{logMA}, \code{pKa_Donor},
+\code{pKa_Accept}, and \code{Chemical.Class} return \code{NA} (with a
+warning, suppressible via \code{suppress.messages}) because a missing
+value for these is an expected, handled case -- for example a missing
+\code{logMA} is predicted downstream by \code{calc_ma()} in the model
+parameterization functions. All other parameters (\code{MW}, \code{logP},
+\code{logHenry}, \code{logWSol}, \code{MP}, \code{logPwa}) instead
+\code{stop()} with an error, since there is no fallback prediction for a
+missing value and silently returning \code{NA} could mask a data gap.
 }
 \examples{
 

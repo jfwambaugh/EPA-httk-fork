@@ -33,6 +33,17 @@
 #' MP \tab Melting point \tab  deg C \cr
 #' }
 #'
+#' When a requested parameter is missing for a chemical, behavior depends
+#' on which parameter was requested: \code{logMA}, \code{pKa_Donor},
+#' \code{pKa_Accept}, and \code{Chemical.Class} return \code{NA} (with a
+#' warning, suppressible via \code{suppress.messages}) because a missing
+#' value for these is an expected, handled case -- for example a missing
+#' \code{logMA} is predicted downstream by \code{calc_ma()} in the model
+#' parameterization functions. All other parameters (\code{MW}, \code{logP},
+#' \code{logHenry}, \code{logWSol}, \code{MP}, \code{logPwa}) instead
+#' \code{stop()} with an error, since there is no fallback prediction for a
+#' missing value and silently returning \code{NA} could mask a data gap.
+#'
 #' @param param The desired parameters, a vector or single value.
 #' @param chem.name The chemical names that you want parameters for, a vector or single value
 #' @param chem.cas The chemical CAS numbers that you want parameters for, a vector or single value
@@ -40,6 +51,12 @@
 #' the chemical must be identified by either CAS, name, or DTXSIDs
 #' @param cichem Internal chemical identifier code
 #' the chemical must be identified by either CAS, name, DTXSIDs, or cichem
+#' @param suppress.messages Whether or not to suppress the warning message
+#' issued when a requested parameter is missing (NA) for a chemical in
+#' \code{ACCEPTABLE.NA.PARAMS} (default FALSE). Has no effect on parameters
+#' that \code{stop()} when missing, nor on parameters in
+#' \code{NA.PARAMS.NO.WARNING} (currently just \code{Chemical.Class}), which
+#' never warn when missing regardless of this argument.
 #'
 #' @seealso \code{\link{chem.physical_and_invitro.data}}
 #' @seealso \code{\link{get_invitroPK_param}}
@@ -81,7 +98,8 @@ get_physchem_param <- function(
   chem.name = NULL,
   chem.cas = NULL,
   dtxsid = NULL,
-  cichem = NULL
+  cichem = NULL,
+  suppress.messages = FALSE
 ) {
   ## R CMD check errors ##
   chem_id_fk <- NULL
@@ -112,6 +130,13 @@ get_physchem_param <- function(
     "logMA",
     "pKa_Donor",
     "pKa_Accept",
+    "Chemical.Class"
+  )
+  # Parameters in ACCEPTABLE.NA.PARAMS for which a missing (NA) value is
+  # common enough/expected enough that we don't even warn about it (unlike
+  # the other ACCEPTABLE.NA.PARAMS, which still warn unless suppress.messages
+  # is set).
+  NA.PARAMS.NO.WARNING <- c(
     "Chemical.Class"
   )
 
@@ -199,6 +224,16 @@ get_physchem_param <- function(
     if (length(param_value) == 0) {
       # Parameter not found for this chemical
       if (tolower(param) %in% tolower(ACCEPTABLE.NA.PARAMS)) {
+        if (
+          !suppress.messages &&
+            !(tolower(param) %in% tolower(NA.PARAMS.NO.WARNING))
+        ) {
+          warning(paste(
+            "Parameter",
+            param,
+            "not found for chemical; returning NA."
+          ))
+        }
         if (tolower(param) %in% tolower(NON.NUMERIC.PARAMS)) {
           return(NA_character_)
         } else {
@@ -225,12 +260,18 @@ get_physchem_param <- function(
     }
   }
 
-  # For vector inputs: get all chem_ids at once using vectorized get_chem_id
+  # For vector inputs: get all chem_ids at once using vectorized get_chem_id.
+  # get_chem_id() treats simultaneously supplying non-NULL chem.cas,
+  # chem.name, and dtxsid as a signal that all three are already
+  # known/validated (its "all three provided" fast path), which misbehaves
+  # for vectorized input padded with NA_character_ above. Pass NULL for any
+  # identifier that is entirely NA so get_chem_id() performs its normal
+  # per-chemical lookup.
   chem_lookup <- get_chem_id(
-    chem.cas = chem.cas,
-    chem.name = chem.name,
-    dtxsid = dtxsid,
-    cichem = cichem,
+    chem.cas = if (all(is.na(chem.cas))) NULL else chem.cas,
+    chem.name = if (all(is.na(chem.name))) NULL else chem.name,
+    dtxsid = if (all(is.na(dtxsid))) NULL else dtxsid,
+    cichem = if (all(is.na(cichem))) NULL else cichem,
     internal.chem.id = TRUE
   )
 
@@ -238,25 +279,74 @@ get_physchem_param <- function(
 
   # Use dplyr to filter all parameter values for all chemicals at once
   param_data <- chem.physical_and_invitro.data$chemprop %>%
-    dplyr::filter(chem_id_fk %in% !!chem_ids, property %in% !!param) %>%
-    dplyr::mutate(input_index = match(chem_id_fk, chem_ids)) %>%
-    dplyr::arrange(input_index, match(property, param))
+    dplyr::filter(chem_id_fk %in% !!chem_ids, property %in% !!param)
+
+  # NOTE: chem_ids (one entry per *input* chemical) can contain duplicate
+  # chem_ids when the caller passes the same chemical identifier more than
+  # once in the input vectors. A single match(chem_id_fk, chem_ids) per
+  # param_data row (the previous implementation) only ever returns the first
+  # matching input position for a repeated chem_id, so later occurrences of
+  # the same chemical in the input were silently left as NA. Instead, look up
+  # each requested value directly from param_data for every input position,
+  # keyed by (chem_id_fk, property), so repeated identifiers are each filled
+  # in independently.
 
   # Reshape to get results organized by chemical
   if (length(param) == 1) {
     # Single parameter: return vector with one value per chemical (in input order)
-    result <- rep(NA_real_, input_length)
+    # Use a character NA vector for non-numeric parameters (e.g. pKa_Donor,
+    # pKa_Accept, Chemical.Class) so values aren't silently coerced to NA by
+    # being assigned into a numeric vector.
+    if (tolower(param) %in% tolower(NON.NUMERIC.PARAMS)) {
+      result <- rep(NA_character_, input_length)
+    } else {
+      result <- rep(NA_real_, input_length)
+    }
     if (nrow(param_data) > 0) {
-      for (i in seq_len(nrow(param_data))) {
-        idx <- param_data$input_index[i]
-        val <- param_data$value[i]
-        # Convert to numeric if needed
-        if (!any(tolower(param) %in% tolower(NON.NUMERIC.PARAMS))) {
-          result[idx] <- as.numeric(val)
-        } else {
-          result[idx] <- val
+      value_by_chem_id <- stats::setNames(
+        param_data$value,
+        param_data$chem_id_fk
+      )
+      for (idx in seq_len(input_length)) {
+        chem_id <- chem_ids[idx]
+        if (
+          !is.na(chem_id) && as.character(chem_id) %in% names(value_by_chem_id)
+        ) {
+          val <- value_by_chem_id[[as.character(chem_id)]]
+          # Convert to numeric if needed
+          if (!any(tolower(param) %in% tolower(NON.NUMERIC.PARAMS))) {
+            result[idx] <- as.numeric(val)
+          } else {
+            result[idx] <- val
+          }
         }
       }
+    }
+    if (!tolower(param) %in% tolower(ACCEPTABLE.NA.PARAMS) && anyNA(result)) {
+      stop(paste(
+        "Parameter",
+        param,
+        "not found for",
+        sum(is.na(result)),
+        "of",
+        input_length,
+        "chemicals."
+      ))
+    }
+    if (
+      !suppress.messages &&
+        !(tolower(param) %in% tolower(NA.PARAMS.NO.WARNING)) &&
+        anyNA(result)
+    ) {
+      warning(paste(
+        "Parameter",
+        param,
+        "not found (returned NA) for",
+        sum(is.na(result)),
+        "of",
+        input_length,
+        "chemicals."
+      ))
     }
     return(result)
   } else {
@@ -270,16 +360,29 @@ get_physchem_param <- function(
     names(result_df) <- param
 
     if (nrow(param_data) > 0) {
-      for (i in seq_len(nrow(param_data))) {
-        idx <- param_data$input_index[i]
-        prop <- param_data$property[i]
-        val <- param_data$value[i]
-
-        col_idx <- which(param == prop)
-        if (!any(tolower(prop) %in% tolower(NON.NUMERIC.PARAMS))) {
-          result_df[idx, col_idx] <- as.numeric(val)
-        } else {
-          result_df[idx, col_idx] <- val
+      for (col_idx in seq_along(param)) {
+        prop <- param[col_idx]
+        prop_data <- param_data[param_data$property == prop, ]
+        if (nrow(prop_data) == 0) {
+          next
+        }
+        value_by_chem_id <- stats::setNames(
+          prop_data$value,
+          prop_data$chem_id_fk
+        )
+        for (idx in seq_len(input_length)) {
+          chem_id <- chem_ids[idx]
+          if (
+            !is.na(chem_id) &&
+              as.character(chem_id) %in% names(value_by_chem_id)
+          ) {
+            val <- value_by_chem_id[[as.character(chem_id)]]
+            if (!any(tolower(prop) %in% tolower(NON.NUMERIC.PARAMS))) {
+              result_df[idx, col_idx] <- as.numeric(val)
+            } else {
+              result_df[idx, col_idx] <- val
+            }
+          }
         }
       }
     }

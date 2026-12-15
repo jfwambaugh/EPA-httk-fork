@@ -158,6 +158,10 @@ benchmark_httk <- function(
   chem.ivv.PK.sum <- subset(
     data.table::copy(httk::chem.invivo.PK.summary.data),
     tolower(Media) %in% "plasma")
+  if ("CASRN" %in% colnames(chem.ivv.PK.agg)) chem.ivv.PK.agg$CAS <-
+    chem.ivv.PK.agg$CASRN
+  if ("CASRN" %in% colnames(chem.ivv.PK.sum)) chem.ivv.PK.sum$CAS <-
+    chem.ivv.PK.sum$CASRN  
   ####
   benchmarks <- list()
 
@@ -511,7 +515,7 @@ benchmark_httk <- function(
     }
     cas.list <-  cas.list[cas.list %in% pc.data[,'CAS']]
     ma.data.list <- chem.physical_and_invitro.data$chemprop %>%
-      filter(property=='logMA') %>%
+      dplyr::filter(property=='logMA') %>%
       dplyr::left_join(chem.physical_and_invitro.data$chemicals, by=c("chem_id_fk"="chem_id"))
     ma.data.list <- ma.data.list[,'CASRN']
     for(this.cas in cas.list)

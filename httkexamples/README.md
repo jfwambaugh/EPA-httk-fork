@@ -44,16 +44,16 @@ Our goal is to inform standards and support evidence-based decision-making to pr
 ## Authors
 
 ### Principal Investigator 
-[John Wambaugh](John.Wambaugh@UL.org)
+[John Wambaugh](mailto:John.Wambaugh@UL.org)
 
 ### Vignette Authors
-[Robert Pearce](robertgraftonpearce@gmail.com),
-[Caroline Ring](Ring.Caroline@epa.gov),
-[Greg Honda](honda.gregory@epa.gov), 
-[Matt Linakis](MLINAKIS@ramboll.com),
-[Dustin Kapraun](kapraun.dustin@epa.gov),
-[Kimberly Truong](kttruong258@gmail.com),
-[Annabel Meade](ameade@ara.com), 
-[Celia Schacht](Schacht.Celia@epa.gov), and
+[Robert Pearce](mailto:robertgraftonpearce@gmail.com),
+[Caroline Ring](mailto:Ring.Caroline@epa.gov),
+[Greg Honda](mailto:honda.gregory@epa.gov), 
+[Matt Linakis](mailto:MLINAKIS@ramboll.com),
+[Dustin Kapraun](mailto:kapraun.dustin@epa.gov),
+[Kimberly Truong](mailto:kttruong258@gmail.com),
+[Annabel Meade](mailto:meade@ara.com), 
+[Celia Schacht](mailto:Schacht.Celia@epa.gov), and
 Elaina Kenyon (EPA, retired)
 

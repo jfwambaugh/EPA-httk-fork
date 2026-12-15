@@ -23,17 +23,17 @@ specified.}
 \item{chem.name}{Either the DTXSID, CAS number, or the chemical name must be
 specified.}
 
-\item{dtxsid}{EPA's 'DSSTox Structure ID 
-(\url{https://comptox.epa.gov/dashboard})  
+\item{dtxsid}{EPA's 'DSSTox Structure ID
+(\url{https://comptox.epa.gov/dashboard})
 the chemical must be identified by either CAS, name, or DTXSIDs}
 
-\item{parameters}{List of HTTK toxicokinetic model parameters, overrides 
+\item{parameters}{List of HTTK toxicokinetic model parameters, overrides
 dtxsid, chem.name, and chem.cas.}
 
 \item{species}{Species desired (either "Rat", "Rabbit", "Dog", "Mouse", or
 default "Human").}
 
-\item{model}{The model used to calculate total clearance (defaults to 
+\item{model}{The model used to calculate total clearance (defaults to
 "sumclearances")}
 
 \item{suppress.messages}{Whether or not the output message is suppressed.}
@@ -48,28 +48,28 @@ and `suppress.messages`)}
 \item{Elimination rate}{Units of 1/h.}
 }
 \description{
-Elimination rate is calculated from the total clearance 
-(\code{\link{calc_total_clearance}}) and the  
+Elimination rate is calculated from the total clearance
+(\code{\link{calc_total_clearance}}) and the
 volume of distribution (\code{\link{calc_vdist}}):
-\ifelse{html}{\out{k<sub>elim</sub> = Cl<sub>tot</sub> / V<sub>dist</sub}}{\deqn{k_{elim} = Cl_{tot} / V_{dist}}}
+\ifelse{html}{\out{k<sub>elim</sub> = Cl<sub>tot</sub> / V<sub>dist</sub>}}{\deqn{k_{elim} = Cl_{tot} / V_{dist}}}
 }
 \details{
-Total clearance is derived from the analytical 
-steady-state solution (\code{\link{calc_analytic_css}}), 
+Total clearance is derived from the analytical
+steady-state solution (\code{\link{calc_analytic_css}}),
 therefore this function
 only works for models with an analytic steady-state solution
 (see \code{\link{list_models}}).
 }
 \examples{
 
-calc_elimination_rate(chem.name="Ibuprofen") 
+calc_elimination_rate(chem.name="Ibuprofen")
 
 \donttest{
 calc_elimination_rate(chem.name="Bisphenol A")
 
 calc_elimination_rate(chem.name="bisphenola",species="monkey",
   parameterize.args.list=list(default.to.human=TRUE))
-  
+
 calc_elimination_rate(dtxsid="DTXSID7040150",model="pfas1compartment")
 
 calc_elimination_rate(dtxsid="DTXSID7040150",model="pfas1compartment",species="Rat")
@@ -82,7 +82,7 @@ calc_elimination_rate(chem.name="Bisphenol A",species="Rat")
 
 # non-restrictive clearance should be faster:
 kelim1 <- calc_elimination_rate(chem.cas="80-05-7")
-kelim2 <- calc_elimination_rate(chem.cas="80-05-7", 
+kelim2 <- calc_elimination_rate(chem.cas="80-05-7",
                                 restrictive.clearance=FALSE)
 if (!(kelim2 > kelim1)) stop("kelim2 is not faster than kelim1")
 }
@@ -91,7 +91,7 @@ if (!(kelim2 > kelim1)) stop("kelim2 is not faster than kelim1")
 \references{
 \insertRef{schmitt2008general}{httk}
 
-\insertRef{dawson2021qsar}{httk} 
+\insertRef{dawson2021qsar}{httk}
 
 \insertRef{kilford2008hepatocellular}{httk}
 }
